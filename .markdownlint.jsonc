@@ -1,0 +1,4 @@
+{
+  // Tables and long URLs cannot be wrapped without breaking them.
+  "MD013": { "tables": false, "code_blocks": false }
+}

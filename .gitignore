@@ -1,0 +1,8 @@
+# Snapcraft build output
+*.snap
+/parts/
+/prime/
+/stage/
+/snap/.snapcraft/
+__pycache__/
+*.pyc

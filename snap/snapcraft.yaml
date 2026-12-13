@@ -1,0 +1,72 @@
+name: markdownlint-cli2
+title: markdownlint-cli2
+version: "0.24.2"
+summary: Fast, flexible, configuration-based Markdown and CommonMark linter
+description: |
+  markdownlint-cli2 is a command-line interface for linting Markdown and
+  CommonMark files with the markdownlint library.
+
+  It is configuration-based and prioritises speed and simplicity. It supports
+  all the features of markdownlint-cli, sometimes a little differently, and is
+  designed to work well alongside the vscode-markdownlint editor extension.
+
+  Usage:
+
+    markdownlint-cli2 "**/*.md" "#node_modules"
+
+  Pass --help for the full list of options.
+
+base: core24
+confinement: strict
+grade: stable
+type: app
+license: MIT
+
+contact:
+  - https://github.com/DavidAnson/markdownlint-cli2/issues
+issues:
+  - https://github.com/DavidAnson/markdownlint-cli2/issues
+source-code:
+  - https://github.com/DavidAnson/markdownlint-cli2
+website: https://github.com/DavidAnson/markdownlint-cli2
+
+platforms:
+  amd64:
+  arm64:
+  armhf:
+  ppc64el:
+  s390x:
+
+apps:
+  markdownlint-cli2:
+    command: bin/markdownlint-cli2-wrapper
+    plugs:
+      - home
+
+parts:
+  markdownlint-cli2:
+    plugin: npm
+    source: https://registry.npmjs.org/markdownlint-cli2/-/markdownlint-cli2-0.24.2.tgz
+    source-type: tar
+    # SHA-256 of the published tarball, verified by snapcraft after download.
+    source-checksum: sha256/4a18029af95ff232e08b8c0b4ba20ef521a7e45cc6216e26cbe4a14ddce3a24b
+    npm-include-node: true
+    npm-node-version: "22"
+    override-build: |
+      craftctl default
+      # The package's bin entry uses "#!/usr/bin/env node", but a confined app's
+      # PATH does not include $SNAP/bin, so launch it with the bundled interpreter.
+      cat > "${CRAFT_PART_INSTALL}/bin/markdownlint-cli2-wrapper" <<'EOF'
+      #!/bin/sh
+      exec "${SNAP}/bin/node" "${SNAP}/lib/node_modules/markdownlint-cli2/markdownlint-cli2-bin.mjs" "$@"
+      EOF
+      chmod 755 "${CRAFT_PART_INSTALL}/bin/markdownlint-cli2-wrapper"
+    # Keep the Node.js runtime and the tool; drop npm itself, headers and docs.
+    stage:
+      - -bin/npm
+      - -bin/npx
+      - -bin/corepack
+      - -lib/node_modules/npm
+      - -lib/node_modules/corepack
+      - -include
+      - -share
