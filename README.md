@@ -28,6 +28,7 @@ when installed from npm, with the confinement notes below.
 | A wrapper as the app command | See "Why a wrapper". |
 | `stage` exclusions | Removes npm, npx, corepack, the C++ headers and the man pages. They are only needed at build time; the built snap is 137 MB uncompressed, 40 MB compressed. |
 | `confinement: strict` with the `home` plug | The tool lints files in the user's projects, so it needs to read and (with `--fix`) write there. |
+| `personal-files` plug reading `~/.config/markdownlint` | `home` cannot reach hidden paths, so this grants read access to one directory where a config file can live. It is not auto-connected; see "Confinement notes". |
 
 ### Why the npm tarball
 
@@ -76,6 +77,10 @@ install:
   plug grants access to non-hidden files only. A project in a dot-directory, or
   one whose path passes through one, cannot be linted in place. Lint a copy
   outside a hidden path, or install the tool from npm or Docker for that project.
+- **A config file in `~/.config/markdownlint` is readable after one manual
+  step.** The `personal-files` plug covers that directory, which `home` cannot
+  reach because it is hidden. It is not auto-connected, so run
+  `snap connect markdownlint-cli2:personal-files` once.
 - **`~/bin` is read-only.** The `home` plug denies writes under `~/bin`, so
   `--fix` cannot save changes to files there.
 - **`~` in globs is expanded by your shell**, not by the tool, so leave `~/...`

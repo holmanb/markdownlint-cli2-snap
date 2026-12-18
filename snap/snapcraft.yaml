@@ -42,6 +42,15 @@ apps:
     command: bin/markdownlint-cli2-wrapper
     plugs:
       - home
+      - personal-files
+
+# The home plug cannot reach hidden paths, so grant read access to one
+# directory where a config file may live. Not auto-connected: run
+# "snap connect markdownlint-cli2:personal-files" once after install.
+plugs:
+  personal-files:
+    read:
+      - $HOME/.config/markdownlint
 
 parts:
   markdownlint-cli2:
